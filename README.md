@@ -54,8 +54,13 @@ This prints the gripper tilt needed for each square. The "self collisions" warni
    ```bash
    lerobot-calibrate --robot.type=so101_follower --robot.port=/dev/ttyACM0 --robot.id=my_follower
    ```
-4. **Print the board** at 100% scale ("Actual size"). Check that the 100 mm line really measures 100 mm.
-5. **Tape the board down**, centered on the arm, with its near edge 12 cm from the shoulder's rotation axis.
+4. **Save the port and ID** for all the scripts in this repo:
+   ```bash
+   python init.py
+   ```
+   It lists the ports and calibrations it finds. To skip the prompts, use `python init.py --port /dev/ttyACM0 --id my_follower`. The values go in `robot.json`, which git ignores.
+5. **Print the board** at 100% scale ("Actual size"). Check that the 100 mm line really measures 100 mm.
+6. **Tape the board down**, centered on the arm, with its near edge 12 cm from the shoulder's rotation axis.
 
 ## Safety
 
@@ -66,7 +71,7 @@ This prints the gripper tilt needed for each square. The "self collisions" warni
 
 ## Usage
 
-The examples use `/dev/ttyACM0` and `my_follower`, which are the defaults. Change them to match your arm.
+The scripts use the port and ID saved by `init.py`. Add `--port` or `--id` to `so101_ik_test.py` to override them for one run.
 
 | Command | What it does | Moves the arm? |
 |---|---|---|
@@ -79,9 +84,9 @@ The examples use `/dev/ttyACM0` and `my_follower`, which are the defaults. Chang
 Run them in this order the first time:
 
 ```bash
-python so101_ik_test.py teach --port /dev/ttyACM0 --id my_follower
-python so101_ik_test.py goto e4 --port /dev/ttyACM0 --id my_follower
-python so101_ik_test.py pick e2 e4 --port /dev/ttyACM0 --id my_follower
+python so101_ik_test.py teach
+python so101_ik_test.py goto e4
+python so101_ik_test.py pick e2 e4
 ```
 
 `teach` saves the board position to `board.json`, and later commands use it automatically. Run it again whenever the arm or board moves.
@@ -122,8 +127,8 @@ A miss that is the same every time can be corrected in software. One that change
 
 ## Troubleshooting
 
-- **"Not calibrated under this --id"**: use the same ID you calibrated with.
-- **"Could not connect on port"**: run `lerobot-find-port`. If the port is right, you may need permission to use it: `sudo usermod -aG dialout $USER`, then log out and back in.
+- **"Not calibrated under this --id"**: run `python init.py` and choose the ID you calibrated with.
+- **"Could not connect on port"**: run `lerobot-find-port`, then `python init.py` to save the right port. If the port is right, you may need permission to use it: `sudo usermod -aG dialout $USER`, then log out and back in.
 - **"Out of reach"**: move the board closer, or use a smaller one. The arm doesn't move when this appears.
 - **Every square is off in the same direction**: run `teach` again.
 - **A finger lands on the piece**: check that `--piece` matches its width.

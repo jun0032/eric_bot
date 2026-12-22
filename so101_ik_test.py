@@ -2,10 +2,12 @@
 """SO-101 inverse kinematics test on a chessboard. No camera needed.
 
   python so101_ik_test.py reach                            no arm needed: which squares can it reach?
-  python so101_ik_test.py where  --port P --id ID          arm goes limp: move by hand, read tip position
-  python so101_ik_test.py teach  --port P --id ID          arm goes limp: touch 4 corner squares, saves board.json
-  python so101_ik_test.py goto e4 --port P --id ID         hover, lower to the square, report the error
-  python so101_ik_test.py pick e2 e4 --port P --id ID      pick up from e2, put down on e4
+  python so101_ik_test.py where                            arm goes limp: move by hand, read tip position
+  python so101_ik_test.py teach                            arm goes limp: touch 4 corner squares, saves board.json
+  python so101_ik_test.py goto e4                          hover, lower to the square, report the error
+  python so101_ik_test.py pick e2 e4                       pick up from e2, put down on e4
+
+Run python init.py first to set the arm's port and id. --port and --id override them for one run.
 
 Coordinates are metres in the robot base frame: +x forward, +y to the arm's left, z=0 at the base underside.
 The arm plays White from its own side: rank 1 nearest, file a on its left. Add --black to flip.
@@ -13,6 +15,8 @@ The arm plays White from its own side: rank 1 nearest, file a on its left. Add -
 import argparse, json, pathlib, time
 import numpy as np
 from lerobot.model.kinematics import RobotKinematics
+
+from robot_config import load_config
 
 JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
 PAN_X = 0.0388            # shoulder rotation axis, from the URDF
@@ -94,7 +98,7 @@ class Real:
         self.r.connect(calibrate=False)
         if not self.r.is_calibrated:
             self.r.disconnect()
-            raise SystemExit("Not calibrated under this --id. Use the id you calibrated with in LeRobot.")
+            raise SystemExit("Not calibrated under this --id. Run python init.py and choose the id you calibrated with in LeRobot.")
         self.speed = a.speed
         if limp:
             self.r.bus.disable_torque()
@@ -249,8 +253,8 @@ def main():
     p.add_argument("cmd", choices=["reach", "where", "teach", "goto", "pick"])
     p.add_argument("squares", nargs="*")
     p.add_argument("--urdf", default="SO-ARM100/Simulation/SO101/so101_new_calib.urdf")
-    p.add_argument("--port", default="/dev/ttyACM0")
-    p.add_argument("--id", default="my_follower", help="the id you calibrated with")
+    p.add_argument("--port", help="serial port (default: from init.py)")
+    p.add_argument("--id", help="the id you calibrated with (default: from init.py)")
     p.add_argument("--size", type=float, default=0.20, help="8x8 playing area, m")
     p.add_argument("--gap", type=float, default=0.12, help="shoulder axis to near board edge, m")
     p.add_argument("--board-z", type=float, default=0.0, help="board surface height above base underside, m")
@@ -267,6 +271,9 @@ def main():
     want = {"goto": 1, "pick": 2}.get(a.cmd, 0)
     if len(a.squares) != want:
         p.error(f"{a.cmd} needs {want} square(s)")
+    if a.cmd != "reach" and not (a.port and a.id):
+        port, robot_id = load_config()
+        a.port, a.id = a.port or port, a.id or robot_id
     try:
         globals()[f"cmd_{a.cmd}"](a, Arm(a.urdf))
     except Reach as e:

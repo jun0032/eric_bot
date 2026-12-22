@@ -4,19 +4,19 @@ Turn off torque on every motor of an SO-101 follower arm.
 The arm goes limp as soon as this runs, so support it with your hand
 (or leave it in its rest position) before you press Enter.
 
-Run:  python torque_off.py
+Run:  python torque_off.py   (after python init.py, which sets the port and id)
 """
 
 from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
 
-PORT = "/dev/ttyACM0"      # <- your port from lerobot-find-port
-ROBOT_ID = "eric"   # <- same id you used for lerobot-calibrate
+from robot_config import load_config
 
 
 def main():
+    port, robot_id = load_config()
     input("The arm will go limp. Support it or put it at rest, then press Enter...")
 
-    arm = SO101Follower(SO101FollowerConfig(port=PORT, id=ROBOT_ID))
+    arm = SO101Follower(SO101FollowerConfig(port=port, id=robot_id))
     arm.connect()
     try:
         arm.bus.disable_torque()

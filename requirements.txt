@@ -1,2 +1,7 @@
+# SO-101 chess robot (needs Python 3.12 or newer)
+# Install with: pip install -r requirements.txt
+ 
+# Arm control (Feetech servos) and inverse kinematics (placo)
+
 lerobot[feetech,kinematics]~=0.7.1
 numpy>=2.0

@@ -10,6 +10,9 @@ venv/
 # Board position for one specific setup (created by "teach")
 board.json
 
+# Arm port and id for one specific setup (created by init.py)
+robot.json
+
 # Secrets and logs
 .env
 *.log
@@ -18,3 +21,6 @@ board.json
 .vscode/
 .idea/
 .DS_Store
+
+# Claude
+.claude/
